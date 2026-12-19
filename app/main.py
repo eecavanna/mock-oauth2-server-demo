@@ -29,10 +29,10 @@ app.add_middleware(
 )
 
 OAUTH_FLOW_STEPS = (
-    "Client requests <code>GET /</code> (without session cookie). Server returns this public page.",
+    "Client requests <code>GET /</code>. Server returns this public page.",
     'When user clicks "Sign in," server fetches <a href="https://auth0.com/docs/get-started/applications/configure-applications-with-oidc-discovery" target="_blank">OIDC discovery metadata</a> from OAuth provider and redirects the client to <code>GET /default/authorize</code> on the OAuth server.',
     "When user signs in at OAuth server, OAuth server redirects client to <code>GET /auth/callback</code> on app server.",
-    "App server requests <code>GET /default/token</code> and then stores user data (from the received token) in the session cookie.",
+    "App server requests <code>POST /default/token</code>, verifies the token's signature, and then stores user data (from the token) in the session cookie.",
     "Client requests <code>GET /</code> (with session cookie). Server returns this private page.",
 )
 
