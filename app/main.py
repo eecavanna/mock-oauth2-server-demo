@@ -27,20 +27,46 @@ app.add_middleware(
     same_site="lax",
 )
 
+def build_html_doc(content_html: str) -> str:
+    """
+    Quick-and-dirty helper function that injects the specified HTML into the <body>...</body>
+    section of an HTML document and returns the result.
+    """
+
+    return f"""
+        <!doctype html>
+        <html>
+            <head>
+                <meta charset="utf-8">
+                <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/water.css@2/out/water.css">
+                <title>Mock OAuth2 Server Demo</title>
+            </head>
+            <body>
+                <h1>Mock OAuth2 Server Demo</h1>
+                <blockquote>Suggestion: Open DevTools and look at the Cookies for this domain.</blockquote>
+                {content_html}
+            </body>
+        </html>
+    """
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request) -> str:
     user = request.session.get("user")
+    content_html = ""
     if user is None:
-        return '<h1>Local OAuth demo</h1><p><a href="/login">Sign in</a></p>'
+        content_html += """
+            <p><a href="/login">Sign in</a></p>
+        """
+    else:
+        identifier: str = html.escape(user.get('preferred_username', user.get('sub', 'user')))
+        claims: str = html.escape(json.dumps(user, indent=2))
+        content_html += f"""
+            <p>Signed in as <strong>{identifier}</strong>.</p>
+            <pre>{claims}</pre>
+            <p><a href="/logout">Sign out</a></p>
+        """
 
-    identity = html.escape(json.dumps(user, indent=2))
-    return (
-        '<h1>Local OAuth demo</h1>'
-        f"<p>Signed in as {html.escape(user.get('preferred_username', user.get('sub', 'user')))}.</p>"
-        f"<pre>{identity}</pre>"
-        '<p><a href="/logout">Sign out</a></p>'
-    )
+    return build_html_doc(content_html=content_html)
 
 
 @app.get("/login")
