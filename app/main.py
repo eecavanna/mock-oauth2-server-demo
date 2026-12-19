@@ -7,13 +7,16 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 
-issuer_url = os.getenv("MOCK_OAUTH_ISSUER", "http://localhost:8080/default")
+issuer_url = os.getenv("MOCK_OAUTH_ISSUER", "http://localhost:8080/default").rstrip("/")
+public_issuer_url = os.getenv("MOCK_OAUTH_PUBLIC_ISSUER")
+authorize_url = f"{public_issuer_url.rstrip('/')}/authorize" if public_issuer_url else None
 oauth = OAuth()
 oauth.register(
     name="mock",
     client_id=os.getenv("OAUTH_CLIENT_ID", "local-demo"),
     client_secret=os.getenv("OAUTH_CLIENT_SECRET", "local-demo-secret"),
     server_metadata_url=f"{issuer_url}/.well-known/openid-configuration",
+    authorize_url=authorize_url,
     client_kwargs={"scope": "openid profile email"},
 )
 
