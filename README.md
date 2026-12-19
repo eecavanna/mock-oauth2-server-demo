@@ -77,7 +77,7 @@ back to the public version of that page (i.e. <http://localhost:8000>), where yo
 can start the process all over again (if you want).
 
 Once you're totally done demonstrating this (to yourself or someone else),
-you can spin down the stack by either pressing `^C` (i.e. Control + C).
+you can spin down the stack by pressing `^C` (i.e. Control + C).
 
 ## Credits
 
