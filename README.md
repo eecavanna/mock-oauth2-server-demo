@@ -8,6 +8,49 @@ In this demo, the OAuth provider will be an instance of
 [mock-oauth2-server](https://github.com/navikt/mock-oauth2-server) and
 the dependent application will be a FastAPI app.
 
+## Visualizing the authentication flow
+
+I used Antigravity + Gemini to generate a sequence diagram of the authentication flow.
+I have not validated it yet.
+
+<details>
+
+<summary>Show it anyway!</summary>
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Browser as Browser
+    participant App as FastAPI App (localhost:8000)
+    participant OAuth as mock-oauth2-server (8080)
+
+    Browser->>App: GET /
+    App-->>Browser: 200 OK ("Sign in" link to /login)
+
+    Browser->>App: GET /login
+    App->>OAuth: GET http://mock-oauth2-server:8080/default/.well-known/openid-configuration
+    OAuth-->>App: OIDC discovery metadata (token_endpoint, jwks_uri, etc.)
+    App-->>Browser: 302 Redirect to http://localhost:8080/default/authorize (with state, nonce, redirect_uri) + session cookie
+
+    Browser->>OAuth: GET /default/authorize
+    OAuth-->>Browser: 200 OK ("Mock OAuth2 Server Sign-in" form)
+    Browser->>OAuth: POST /default/authorize (username + optional claims JSON)
+    OAuth-->>Browser: 302 Redirect to http://localhost:8000/auth/callback?code=...&state=...
+
+    Browser->>App: GET /auth/callback?code=...&state=... (with session cookie)
+    App->>OAuth: POST http://mock-oauth2-server:8080/default/token (code + client credentials)
+    OAuth-->>App: access_token + signed id_token
+    App->>OAuth: GET http://mock-oauth2-server:8080/default/jwks
+    OAuth-->>App: JWKS public keys
+    Note over App: Validate state, id_token signature, iss, aud, nonce & save claims in session cookie
+    App-->>Browser: 303 Redirect to / (updated session cookie)
+
+    Browser->>App: GET / (with session cookie)
+    App-->>Browser: 200 OK (signed-in username, claims JSON, and "Sign out" link)
+```
+
+</details>
+
 ## Run the demo
 
 Install [docker compose](https://docs.docker.com/compose/) if it's not already installed.
@@ -18,8 +61,6 @@ docker compose up
 ```
 
 Once the Docker Compose stack is running, open your web browser and visit the application's "Sign In" page, at: <http://localhost:8000>. Once on that page, click the "Sign in" button.
-
-<!-- TODO: Insert Mermaid diagram depicting OAuth flow. -->
 
 Once you click the "Sign in" button (which points to the application's `/login` route),
 the web server will redirect your web browser to a web page hosted by the OAuth server.
