@@ -79,6 +79,15 @@ can start the process all over again (if you want).
 Once you're totally done demonstrating this (to yourself or someone else),
 you can spin down the stack by pressing `^C` (i.e. Control + C).
 
+## Development
+
+If you make a change to the contents of the `app/` directory,
+run the following command to rebuild the `app` image:
+
+```sh
+docker compose build app
+```
+
 ## Credits
 
 1. I used [Water.css](https://watercss.kognise.dev) to style the web page without having to assign
@@ -87,3 +96,4 @@ you can spin down the stack by pressing `^C` (i.e. Control + C).
    Server.
 3. I used GitHub Copilot to bootstrap this project, used Antigravity to fix some bugs in the
    bootstrapped implementation, and then did some manual refinement of the web page aesthetics.
+4. I got the emoji favicon from [favicon.io](https://favicon.io/emoji-favicons/wood).

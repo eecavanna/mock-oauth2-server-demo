@@ -1,10 +1,11 @@
 import html
 import json
 import os
+from pathlib import Path
 
 from authlib.integrations.starlette_client import OAuth
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 
 issuer_url = os.getenv("MOCK_OAUTH_ISSUER", "http://localhost:8080/default").rstrip("/")
@@ -91,3 +92,9 @@ async def auth_callback(request: Request) -> RedirectResponse:
 async def logout(request: Request) -> RedirectResponse:
     request.session.clear()
     return RedirectResponse(url="/", status_code=303)
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def get_favicon() -> FileResponse:
+    path_to_favicon = Path(__file__).with_name("favicon.ico")
+    return FileResponse(path=path_to_favicon)
