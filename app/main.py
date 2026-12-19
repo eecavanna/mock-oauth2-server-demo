@@ -30,7 +30,7 @@ app.add_middleware(
 
 OAUTH_FLOW_STEPS = (
     "Client requests <code>GET /</code>. Server returns this public page.",
-    'When user clicks "Sign in," server fetches <a href="https://auth0.com/docs/get-started/applications/configure-applications-with-oidc-discovery" target="_blank">OIDC discovery metadata</a> from OAuth provider and redirects the client to <code>GET /default/authorize</code> on the OAuth server.',
+    'When user clicks "Sign in," server fetches <a href="https://auth0.com/docs/get-started/applications/configure-applications-with-oidc-discovery" target="_blank">OIDC discovery metadata</a> from OAuth server and redirects the client to <code>GET /default/authorize</code> on the OAuth server.',
     "When user signs in at OAuth server, OAuth server redirects client to <code>GET /auth/callback</code> on app server.",
     "App server requests <code>POST /default/token</code>, verifies the token's signature, and then stores user data (from the token) in the session cookie.",
     "Client requests <code>GET /</code> (with session cookie). Server returns this private page.",
@@ -67,10 +67,17 @@ def build_html_doc(content_html: str, current_step_idx: int) -> str:
             <body>
                 <h1>Mock OAuth2 Server Demo</h1>
                 <details>
+                    <summary>Show/hide suggestions</summary>
+                    <ul>
+                        <li>Open DevTools and view the cookies for this domain.</li>
+                        <li>Open your terminal and view the console output of both this FastAPI app server and the OAuth server.</li>
+                    </ul>
+                </details>
+                <details>
                     <summary>Show/hide OAuth flow steps</summary>
                     {oauth_flow_steps_html}
                 </details>
-                <blockquote>Suggestion: Open DevTools and look at the cookies for this domain.</blockquote>
+                </blockquote>
                 <main>
                     {content_html}
                 </main>
@@ -111,7 +118,7 @@ async def auth_callback(request: Request) -> RedirectResponse:
     token = await oauth.mock.authorize_access_token(request)
     user = token.get("userinfo")
     if user is None:
-        raise HTTPException(status_code=401, detail="The provider did not return an ID token")
+        raise HTTPException(status_code=401, detail="The OAuth server did not return an ID token")
 
     request.session.clear()
     request.session["user"] = dict(user)
