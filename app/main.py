@@ -13,8 +13,8 @@ authorize_url = f"{public_issuer_url.rstrip('/')}/authorize" if public_issuer_ur
 oauth = OAuth()
 oauth.register(
     name="mock",
-    client_id=os.getenv("OAUTH_CLIENT_ID", "local-demo"),
-    client_secret=os.getenv("OAUTH_CLIENT_SECRET", "local-demo-secret"),
+    client_id=os.getenv("OAUTH_CLIENT_ID", "my-default-client-id"),
+    client_secret=os.getenv("OAUTH_CLIENT_SECRET", "my-default-client-secret"),
     server_metadata_url=f"{issuer_url}/.well-known/openid-configuration",
     authorize_url=authorize_url,
     client_kwargs={"scope": "openid profile email"},
@@ -23,7 +23,7 @@ oauth.register(
 app = FastAPI()
 app.add_middleware(
     SessionMiddleware,
-    secret_key=os.getenv("SESSION_SECRET", "local-demo-session-secret-change-me"),
+    secret_key=os.getenv("SESSION_SECRET", "my-default-session-secret"),
     same_site="lax",
 )
 
