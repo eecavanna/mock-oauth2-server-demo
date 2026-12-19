@@ -10,43 +10,43 @@ the dependent application will be a FastAPI app.
 
 ## Visualizing the authentication flow
 
-I used Antigravity + Gemini to generate a sequence diagram of the authentication flow.
-I have not validated it yet.
+Here's a sequence diagram depicting the various HTTP requests and responses that make up the
+authentication flow.
 
 <details>
 
-<summary>Show it anyway!</summary>
+<summary>Show/hide sequence diagram</summary>
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Browser as Browser
-    participant App as FastAPI App (localhost:8000)
-    participant OAuth as mock-oauth2-server (8080)
+    participant Browser as Web browser
+    participant App     as FastAPI App<br>(localhost:8000)
+    participant OAuth   as mock-oauth2-server<br>(localhost:8080)
 
-    Browser->>App: GET /
-    App-->>Browser: 200 OK ("Sign in" link to /login)
+    Browser ->> App    : GET /
+    App    -->> Browser: 200 OK ("Sign in" link to /login)
 
-    Browser->>App: GET /login
-    App->>OAuth: GET http://mock-oauth2-server:8080/default/.well-known/openid-configuration
-    OAuth-->>App: OIDC discovery metadata (token_endpoint, jwks_uri, etc.)
-    App-->>Browser: 302 Redirect to http://localhost:8080/default/authorize (with state, nonce, redirect_uri) + session cookie
+    Browser ->> App    : GET /login
+    App     ->> OAuth  : GET http://mock-oauth2-server:8080/default/.well-known/openid-configuration
+    OAuth  -->> App    : OIDC discovery metadata (token_endpoint, jwks_uri, etc.)
+    App    -->> Browser: 302 Redirect to http://localhost:8080/default/authorize (with state, nonce, redirect_uri) + session cookie
 
-    Browser->>OAuth: GET /default/authorize
-    OAuth-->>Browser: 200 OK ("Mock OAuth2 Server Sign-in" form)
-    Browser->>OAuth: POST /default/authorize (username + optional claims JSON)
-    OAuth-->>Browser: 302 Redirect to http://localhost:8000/auth/callback?code=...&state=...
+    Browser ->> OAuth  : GET /default/authorize
+    OAuth  -->> Browser: 200 OK ("Mock OAuth2 Server Sign-in" form)
+    Browser ->> OAuth  : POST /default/authorize (username + optional claims JSON)
+    OAuth  -->> Browser: 302 Redirect to http://localhost:8000/auth/callback?code=...&state=...
 
-    Browser->>App: GET /auth/callback?code=...&state=... (with session cookie)
-    App->>OAuth: POST http://mock-oauth2-server:8080/default/token (code + client credentials)
-    OAuth-->>App: access_token + signed id_token
-    App->>OAuth: GET http://mock-oauth2-server:8080/default/jwks
-    OAuth-->>App: JWKS public keys
-    Note over App: Validate state, id_token signature, iss, aud, nonce & save claims in session cookie
-    App-->>Browser: 303 Redirect to / (updated session cookie)
+    Browser ->> App    : GET /auth/callback?code=...&state=... (with session cookie)
+    App     ->> OAuth  : POST http://mock-oauth2-server:8080/default/token (code + client credentials)
+    OAuth  -->> App    : access_token + signed id_token
+    App     ->> OAuth  : GET http://mock-oauth2-server:8080/default/jwks
+    OAuth  -->> App    : JWKS public keys
+    Note over App      : Validate state, id_token signature, iss, aud, nonce & save claims in session cookie
+    App    -->> Browser: 303 Redirect to / (updated session cookie)
 
-    Browser->>App: GET / (with session cookie)
-    App-->>Browser: 200 OK (signed-in username, claims JSON, and "Sign out" link)
+    Browser ->> App    : GET / (with session cookie)
+    App    -->> Browser: 200 OK (signed-in username, claims JSON, and "Sign out" link)
 ```
 
 </details>
@@ -79,21 +79,13 @@ can start the process all over again (if you want).
 Once you're totally done demonstrating this (to yourself or someone else),
 you can spin down the stack by pressing `^C` (i.e. Control + C).
 
-## Development
-
-If you make a change to the contents of the `app/` directory,
-run the following command to rebuild the `app` image:
-
-```sh
-docker compose build app
-```
-
 ## Credits
 
 1. I used [Water.css](https://watercss.kognise.dev) to style the web page without having to assign
    any classes to the HTML elements.
 2. I used [mock-oauth2-server](https://github.com/navikt/mock-oauth2-server) as the Mock OAuth2
    Server.
-3. I used GitHub Copilot to bootstrap this project, used Antigravity to fix some bugs in the
-   bootstrapped implementation, and then did some manual refinement of the web page aesthetics.
+3. **AI:** I used GitHub Copilot to bootstrap this project, used Antigravity to fix some bugs in the
+   bootstrapped implementation, and then did some manual refinement of the web page aesthetics and
+   documentation.
 4. I got the emoji favicon from [favicon.io](https://favicon.io/emoji-favicons/wood).
