@@ -2,6 +2,7 @@ services:
   app:
     build: .
     ports: ["8000:8000"]
+    volumes: ["./app:/app"]
     environment:
       MOCK_OAUTH_ISSUER: http://mock-oauth2-server:8080/default
       MOCK_OAUTH_PUBLIC_ISSUER: http://localhost:8080/default

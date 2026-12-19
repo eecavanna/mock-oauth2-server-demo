@@ -28,12 +28,34 @@ app.add_middleware(
     same_site="lax",
 )
 
-def build_html_doc(content_html: str) -> str:
+OAUTH_FLOW_STEPS = (
+    "Client requests <code>GET /</code> (without session cookie). Server returns this public page.",
+    'When user clicks "Sign in," server fetches <a href="https://auth0.com/docs/get-started/applications/configure-applications-with-oidc-discovery" target="_blank">OIDC discovery metadata</a> from OAuth provider and redirects the client to <code>GET /default/authorize</code> on the OAuth server.',
+    "When user signs in at OAuth server, OAuth server redirects client to <code>GET /auth/callback</code> on app server.",
+    "App server requests <code>GET /default/token</code> and then stores user data (from the received token) in the session cookie.",
+    "Client requests <code>GET /</code> (with session cookie). Server returns this private page.",
+)
+
+
+def build_oauth_flow_steps_html(current_step: int) -> str:
+    """Render the OAuth flow as a bulleted list with the active step bolded."""
+    items = []
+    for idx, step_html in enumerate(OAUTH_FLOW_STEPS):
+        if idx == current_step:
+            items.append(f'<li>🧑 <strong>{step_html}</strong></li>')
+        else:
+            items.append(f"<li>{step_html}</li>")
+    items_html = "".join(items)
+    return f"<h2>OAuth flow steps</h2><ul>{items_html}</ul>"
+
+
+def build_html_doc(content_html: str, current_step_idx: int) -> str:
     """
-    Quick-and-dirty helper function that injects the specified HTML into the <body>...</body>
+    Quick-and-dirty helper function that injects the specified HTML, as is, into the `<body />`
     section of an HTML document and returns the result.
     """
 
+    oauth_flow_steps_html = build_oauth_flow_steps_html(current_step_idx)
     return f"""
         <!doctype html>
         <html>
@@ -44,8 +66,14 @@ def build_html_doc(content_html: str) -> str:
             </head>
             <body>
                 <h1>Mock OAuth2 Server Demo</h1>
-                <blockquote>Suggestion: Open DevTools and look at the Cookies for this domain.</blockquote>
-                {content_html}
+                <details>
+                    <summary>Show/hide OAuth flow steps</summary>
+                    {oauth_flow_steps_html}
+                </details>
+                <blockquote>Suggestion: Open DevTools and look at the cookies for this domain.</blockquote>
+                <main>
+                    {content_html}
+                </main>
             </body>
         </html>
     """
@@ -55,10 +83,12 @@ async def home(request: Request) -> str:
     user = request.session.get("user")
     content_html = ""
     if user is None:
+        current_step_idx = 0
         content_html += """
             <p><a href="/login">Sign in</a></p>
         """
     else:
+        current_step_idx = len(OAUTH_FLOW_STEPS) - 1
         identifier: str = html.escape(user.get('preferred_username', user.get('sub', 'user')))
         claims: str = html.escape(json.dumps(user, indent=2))
         content_html += f"""
@@ -67,7 +97,7 @@ async def home(request: Request) -> str:
             <p><a href="/logout">Sign out</a></p>
         """
 
-    return build_html_doc(content_html=content_html)
+    return build_html_doc(content_html=content_html, current_step_idx=current_step_idx)
 
 
 @app.get("/login")
