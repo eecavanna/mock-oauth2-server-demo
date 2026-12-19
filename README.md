@@ -76,8 +76,12 @@ You can **log out** by clicking the "Sign out" button on that page. That will ta
 back to the public version of that page (i.e. <http://localhost:8000>), where you
 can start the process all over again (if you want).
 
-Once you're totally done demonstrating this (to yourself or someone else),
-you can spin down the stack by pressing `^C` (i.e. Control + C).
+> [!TIP]
+> In case you want to experiment with the authorization flow more directly—without the use of the
+> included FastAPI app—you can do so using Mock OAuth2 Server's built-in "OAuth2 Client Debugger"
+> which you can access at: <http://localhost:8080/default/debugger>
+
+Once you're totally done using the stack, you can spin it down by pressing `^C` (i.e. Control + C).
 
 ## Credits
 
